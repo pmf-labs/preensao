@@ -31,6 +31,7 @@
 }
 
 html,body{margin:0;overflow-x:hidden;background:var(--bg);color:var(--ink)}
+canvas{max-width:100%}
 html{-webkit-text-size-adjust:100%}
 body{
   font-family:"Inter",system-ui,sans-serif;
@@ -66,10 +67,10 @@ b{font-weight:600}
     "core    content"
     "trace   trace";
 }
-.hdr{grid-area:hdr}
-.core-col{grid-area:core}
-.content-col{grid-area:content}
-.trace-strip{grid-area:trace}
+.hdr{grid-area:hdr;min-width:0}
+.core-col{grid-area:core;min-width:0}
+.content-col{grid-area:content;min-width:0}
+.trace-strip{grid-area:trace;min-width:0}
 
 /* ---------------- HEADER ---------------- */
 .hdr{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
@@ -224,7 +225,7 @@ button.toggle b{font-weight:600}
 .consulta{
   background:linear-gradient(180deg,var(--panel),rgba(255,255,255,.01));
   border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;
-  display:flex;flex-direction:column;gap:11px;box-shadow:var(--shadow);
+  display:flex;flex-direction:column;gap:11px;box-shadow:var(--shadow);min-width:0;
 }
 .consulta-head .cta-kicker{font-family:"Space Mono",monospace;font-size:10px;letter-spacing:.2em;
   text-transform:uppercase;color:var(--gold)}
