@@ -68,6 +68,8 @@
     attempts: 0, clean: 0, attemptOpen: false,
     age: 45, sex: "M",
     frozen: false,
+    fatigue: 0,          // 0..1 muscular fatigue (grows under tension, recovers at rest)
+    peakGrip: 0,         // highest force reached in the current grip
   };
 
   const ripples = [];
@@ -274,7 +276,7 @@
   // ---------- grip input ----------
   function startGrip(){
     if(S.gripping || S.readMode) return;
-    S.gripping=true; S.holdDur=0;
+    S.gripping=true; S.holdDur=0; S.peakGrip=0;
     if(A.on){ audioInit(); if(A.ctx && A.ctx.state==="suspended") A.ctx.resume(); }
   }
   function endGrip(){
@@ -353,23 +355,44 @@
     const cx=w/2, cy=h/2, R=Math.min(w,h)*0.46, f=S.force;
     coreX.clearRect(0,0,w,h);
     const breath = reduced?0:(Math.sin(time*1.7)*0.5+0.5);
+    // physiological tremor amplitude (grows with fatigue while gripping) — VISUAL only
+    const trem = reduced?0:(S.gripping? (0.004 + S.fatigue*0.02) : 0.002*f);
+    const TW=0.78; // radius of progress track
+
+    // idle invite pulse (only before first grip, at rest)
+    if(!S.gripping && S.force<0.02 && S.reps===0 && !reduced){
+      const ph=(time*0.7)%1;
+      coreX.lineWidth=2; coreX.strokeStyle=`rgba(255,215,122,${(1-ph)*0.35})`;
+      coreX.beginPath(); coreX.arc(cx,cy,R*(0.55+ph*0.4),0,Math.PI*2); coreX.stroke();
+    }
 
     // outer track
     coreX.lineWidth=Math.max(2,R*0.012);
     coreX.strokeStyle="rgba(255,255,255,.09)";
     coreX.beginPath(); coreX.arc(cx,cy,R,0,Math.PI*2); coreX.stroke();
 
-    // finger arcs closing inward with force
+    // ---- target hold-zone arc (LATCH .. 1.0 of the sweep) ----
+    const zStart=-Math.PI/2 + LATCH*Math.PI*2;
+    const zEnd=-Math.PI/2 + Math.PI*2;
+    coreX.lineWidth=Math.max(6,R*0.075); coreX.lineCap="butt";
+    coreX.strokeStyle = f>=LATCH? "rgba(255,241,207,.28)" : "rgba(230,180,90,.16)";
+    coreX.beginPath(); coreX.arc(cx,cy,R*TW, zStart, zEnd); coreX.stroke();
+
+    // ---- finger arcs closing into a fist, with knuckles ----
     const nF=5;
+    coreX.lineCap="round";
     for(let i=0;i<nF;i++){
-      const a0=-Math.PI/2 + i*(Math.PI*2/nF) + f*0.12;
-      const span=(Math.PI*2/nF)*0.62;
-      const tremor = reduced?0:(Math.sin(time*22 + i*3.1)*0.006*f);
-      const rr=R*(0.92 - f*0.22) + tremor*R;
-      coreX.lineWidth=Math.max(3,R*0.05);
-      coreX.lineCap="round";
-      coreX.strokeStyle=forceColor(f, 0.28 + f*0.55);
+      const a0=-Math.PI/2 + i*(Math.PI*2/nF) + f*0.16;
+      const span=(Math.PI*2/nF)*0.60;
+      const jit = Math.sin(time*20 + i*2.3)*trem;
+      const rr=R*(0.93 - f*0.26) + jit*R;
+      coreX.lineWidth=Math.max(3,R*0.048);
+      coreX.strokeStyle=forceColor(f, 0.26 + f*0.6);
       coreX.beginPath(); coreX.arc(cx,cy,rr, a0, a0+span); coreX.stroke();
+      // knuckle dot at the leading end
+      const ka=a0+span;
+      coreX.fillStyle=forceColor(Math.min(1,f+0.1), 0.5+f*0.5);
+      coreX.beginPath(); coreX.arc(cx+Math.cos(ka)*rr, cy+Math.sin(ka)*rr, Math.max(2,R*0.02*(0.6+f)), 0, Math.PI*2); coreX.fill();
     }
 
     // fingerprint inner detail
@@ -379,21 +402,13 @@
       coreX.beginPath(); coreX.arc(cx,cy,R*(0.20+k*0.09), -0.6+f, 2.1+f); coreX.stroke();
     }
 
-    // progress arc
+    // progress arc (the force meter)
     const pa=-Math.PI/2, pb=pa + f*Math.PI*2;
     coreX.lineWidth=Math.max(4,R*0.055); coreX.lineCap="round";
-    coreX.strokeStyle=forceColor(f, 0.95);
+    coreX.strokeStyle=forceColor(f, 0.97);
     coreX.shadowColor=forceColor(f,0.9); coreX.shadowBlur=reduced?0:(8+f*26);
-    coreX.beginPath(); coreX.arc(cx,cy,R*0.78, pa, pb); coreX.stroke();
+    coreX.beginPath(); coreX.arc(cx,cy,R*TW, pa, pb); coreX.stroke();
     coreX.shadowBlur=0;
-
-    // latch zone marker (target ring)
-    const za=-Math.PI/2 + LATCH*Math.PI*2;
-    coreX.save();
-    coreX.translate(cx,cy); coreX.rotate(za);
-    coreX.fillStyle = f>=LATCH? "rgba(255,241,207,.95)" : "rgba(255,255,255,.32)";
-    coreX.beginPath(); coreX.arc(R*0.78,0,Math.max(2.5,R*0.02),0,Math.PI*2); coreX.fill();
-    coreX.restore();
 
     // inner core disc (heats up)
     const cr=R*(0.30 + f*0.16 + breath*0.015);
@@ -458,15 +473,15 @@
 
     // reference band
     const r=refGrip(S.age,S.sex);
-    const yHi=yK(r.high), yLo=yK(r.low);
+    const yHi=yK(r.high), yLo=yK(r.low), yTy=yK(r.typ);
     traceX.fillStyle="rgba(230,180,90,.15)";
     traceX.fillRect(px0, yHi, px1-px0, yLo-yHi);
     traceX.strokeStyle="rgba(230,180,90,.5)"; traceX.setLineDash([]);
     traceX.lineWidth=1;
-    traceX.beginPath(); traceX.moveTo(px0,yK(r.typ)); traceX.lineTo(px1,yK(r.typ)); traceX.stroke();
-    // band label
-    traceX.fillStyle="rgba(230,180,90,.85)"; traceX.textAlign="left"; traceX.font="10px 'Space Mono',monospace";
-    traceX.fillText("faixa típica", px0+6, yHi-1<py0+8?py0+8:yHi+ (yLo-yHi)/2);
+    traceX.beginPath(); traceX.moveTo(px0,yTy); traceX.lineTo(px1,yTy); traceX.stroke();
+    // band label (placed just above the band top so it never crosses the typ line)
+    traceX.fillStyle="rgba(230,180,90,.9)"; traceX.textAlign="left"; traceX.font="10px 'Space Mono',monospace";
+    traceX.fillText(`faixa típica · ${Math.round(r.typ)} kgf`, px0+6, Math.max(py0+8, yHi-6));
 
     // sarcopenia threshold dashed
     traceX.strokeStyle="rgba(232,120,110,.85)"; traceX.setLineDash([5,4]); traceX.lineWidth=1.4;
@@ -499,10 +514,38 @@
       traceX.fillStyle="#fff1cf";
       traceX.beginPath(); traceX.arc(clamp(xT(last.t),px0,px1), yK(last.kgf), 3.2, 0, Math.PI*2); traceX.fill();
     }
-    // "agora" tick
-    traceX.fillStyle="rgba(150,168,182,.55)"; traceX.textAlign="right"; traceX.font="9px 'Space Mono',monospace";
-    traceX.fillText("agora", px1, py1+9);
-    traceX.textAlign="left"; traceX.fillText("-11s", px0, py1+9);
+    // playhead line at "agora"
+    traceX.strokeStyle="rgba(255,241,207,.25)"; traceX.lineWidth=1;
+    traceX.beginPath(); traceX.moveTo(px1,py0); traceX.lineTo(px1,py1); traceX.stroke();
+
+    // axis labels
+    traceX.fillStyle="rgba(150,168,182,.55)"; traceX.font="9px 'Space Mono',monospace";
+    traceX.textAlign="right"; traceX.fillText("agora", px1, py1+9);
+    traceX.textAlign="left"; traceX.fillText("−11 s", px0, py1+9);
+    traceX.save();
+    traceX.translate(11, (py0+py1)/2); traceX.rotate(-Math.PI/2);
+    traceX.textAlign="center"; traceX.fillStyle="rgba(150,168,182,.7)";
+    traceX.fillText("kgf", 0, 0);
+    traceX.restore();
+  }
+
+  // ---------- live comparison to the patient band ----------
+  const liveRel = $("liveRel");
+  function updateLiveRel(){
+    if(!liveRel) return;
+    const shown = Math.max(S.force, S.peakGrip*0.0); // live value
+    const kgf = S.force*PEAK_KGF;
+    if(S.force<0.05 && S.peakGrip<0.05){
+      liveRel.className="live-rel";
+      liveRel.innerHTML=`<span class="lr-dot"></span>segure o instrumento para comparar a pegada…`;
+      return;
+    }
+    const r=refGrip(S.age,S.sex);
+    const use = S.gripping? kgf : S.peakGrip*PEAK_KGF;
+    const pct=Math.round(use/r.typ*100);
+    const above = use>=r.typ;
+    liveRel.className="live-rel "+(above?"above":"below");
+    liveRel.innerHTML=`<span class="lr-dot"></span>sua pegada ${S.gripping?"agora":"neste rep"}: <b>${Math.round(use)} kgf</b> · ${pct}% da típica`;
   }
 
   // ---------- ledger dom ----------
@@ -517,6 +560,40 @@
     if(cC) cC.textContent=Math.round(S.cons)+"%";
   }
 
+  // ---------- physics step (also used by the deterministic self-test) ----------
+  function stepPhysics(dt, now){
+    // fatigue: builds under tension, recovers at rest (mild — never blocks a rep)
+    if(S.gripping && S.force>MEANINGFUL) S.fatigue=Math.min(1, S.fatigue + dt*0.055);
+    else S.fatigue=Math.max(0, S.fatigue - dt*0.11);
+    const ceiling = 1 - S.fatigue*0.08;   // >=0.92, always above LATCH
+    // force integration
+    if(S.gripping){
+      S.force=Math.min(ceiling, S.force + dt/RISE);
+      S.peakGrip=Math.max(S.peakGrip, S.force);
+      S.holdDur+=dt; S.tension+=dt;
+      // rep-attempt bookkeeping
+      if(!S.attemptOpen && activePlate && S.force>=MEANINGFUL && S.armed){
+        S.attemptOpen=true; S.attempts++;
+      }
+      // zone hold
+      if(S.force>=LATCH && S.armed && activePlate){
+        S.zoneTime+=dt;
+        if(S.zoneTime>=HOLD_IN_ZONE){ S.armed=false; S.zoneTime=0; completeRep(); }
+      }else if(S.force<LATCH){ S.zoneTime=0; }
+    }else{
+      S.force=Math.max(0, S.force - dt/FALL);
+      S.zoneTime=0;
+    }
+    if(!S.armed && S.force<REARM) S.armed=true;
+    // consistency
+    S.cons = S.attempts? (100*S.clean/S.attempts) : 100;
+    // record trace (add mild physiological tremor while gripping — visual realism)
+    const tremK = (S.gripping && !reduced && S.force>0.05)
+      ? (Math.sin(now*26)+Math.sin(now*41)*0.6)*(0.4+S.fatigue*1.8) : 0;
+    hist.push({t:now, kgf: Math.max(0, S.force*PEAK_KGF + tremK)});
+    while(hist.length && hist[0].t < now-WIN-0.5) hist.shift();
+  }
+
   // ---------- main loop ----------
   let lastT=performance.now();
   function frame(nowMs){
@@ -524,31 +601,7 @@
     let dt=(nowMs-lastT)/1000; lastT=nowMs;
     dt=Math.min(dt,0.05);
 
-    if(!S.frozen){
-      // force integration
-      if(S.gripping){
-        S.force=Math.min(1, S.force + dt/RISE);
-        S.holdDur+=dt; S.tension+=dt;
-        // rep-attempt bookkeeping
-        if(!S.attemptOpen && activePlate && S.force>=MEANINGFUL && S.armed){
-          S.attemptOpen=true; S.attempts++;
-        }
-        // zone hold
-        if(S.force>=LATCH && S.armed && activePlate){
-          S.zoneTime+=dt;
-          if(S.zoneTime>=HOLD_IN_ZONE){ S.armed=false; S.zoneTime=0; completeRep(); }
-        }else if(S.force<LATCH){ S.zoneTime=0; }
-      }else{
-        S.force=Math.max(0, S.force - dt/FALL);
-        S.zoneTime=0;
-      }
-      if(!S.armed && S.force<REARM) S.armed=true;
-      // consistency
-      S.cons = S.attempts? (100*S.clean/S.attempts) : 100;
-      // record trace
-      hist.push({t:now, kgf: S.force*PEAK_KGF});
-      while(hist.length && hist[0].t < now-WIN-0.5) hist.shift();
-    }
+    if(!S.frozen) stepPhysics(dt, now);
 
     // reflect to css/dom
     document.documentElement.style.setProperty("--f", S.force.toFixed(3));
@@ -560,6 +613,7 @@
       else{ zoneFlag.textContent="aperte mais"; zoneFlag.className="zone-flag on"; }
     }else zoneFlag.className="zone-flag";
 
+    updateLiveRel();
     audioForce(S.force, S.gripping);
     updateLedger();
     drawCore(now);
@@ -586,7 +640,8 @@
       return clamp(v,0,52);
     };
     for(let tt=-WIN; tt<=0; tt+=0.05) hist.push({t:now+tt, kgf:kgfAt(tt)});
-    S.force=46/PEAK_KGF; S.frozen=true;
+    S.force=46/PEAK_KGF; S.peakGrip=46/PEAK_KGF; S.frozen=true;
+    updateLiveRel();
     setPrompt("Traçado de exemplo — pré-renderizado para captura.","done",99999);
   }
 
@@ -597,6 +652,25 @@
   // fit again after fonts/layout settle
   setTimeout(fit,60);
   if(NOSYNC){ setTimeout(()=>{ applyPreset(); const col=$("conteudo"); if(col) col.scrollTop=col.scrollHeight*0.35; }, 90); }
+  // deterministic integration self-test: drives the REAL physics with fixed steps
+  if(params.has("auto")){
+    const DT=1/60; let vt=0; const results=[];
+    const run=(secs)=>{ const n=Math.round(secs/DT); for(let i=0;i<n;i++){ vt+=DT; stepPhysics(DT, vt); } };
+    // 1) clean rep: hold ~2.2s -> should reveal 1
+    S.gripping=true; run(2.2); S.gripping=false; run(0.8);
+    results.push(`rep1 revealed=${S.revealed}`);
+    // 2) early release (slip): grip past MEANINGFUL then release before LATCH
+    S.gripping=true; run(0.6); S.gripping=false; if(S.attemptOpen) slip(); run(0.8);
+    results.push(`slip cons=${Math.round(S.cons)} slips=${S.attempts-S.clean}`);
+    // 3) clean rep again -> reveal 2
+    S.gripping=true; run(2.2); S.gripping=false; run(0.6);
+    results.push(`rep2 revealed=${S.revealed} reps=${S.reps} clean=${S.clean} attempts=${S.attempts}`);
+    const ok = S.revealed===2 && S.reps===2 && S.clean===2 && S.attempts===3;
+    const el=document.createElement("div");
+    el.style.cssText="position:fixed;left:8px;bottom:8px;z-index:99;background:#000;color:"+(ok?"#0f0":"#f55")+";font:12px monospace;padding:8px 11px;border:1px solid currentColor;max-width:60vw;white-space:pre-wrap";
+    el.textContent=(ok?"PASS ":"FAIL ")+results.join("  |  ");
+    document.body.appendChild(el);
+  }
   requestAnimationFrame(frame);
 
 })();
