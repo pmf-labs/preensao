@@ -209,6 +209,14 @@ button.toggle b{font-weight:600}
 .plate.reveal-in{animation:revealIn .55s cubic-bezier(.2,.9,.25,1)}
 @keyframes revealIn{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
 
+/* grip-vs-age trajectory sparkline (chapter 5) */
+.traj{margin:15px 0 4px}
+.traj canvas{width:100%;height:124px;display:block;background:rgba(255,255,255,.02);
+  border:1px solid var(--line-2);border-radius:11px}
+.traj figcaption{margin-top:8px;font-size:11px;color:var(--faint);
+  font-family:"Space Mono",monospace;letter-spacing:.02em}
+.traj figcaption b{color:var(--gold)}
+
 /* the live normative readout inside chapter 4 */
 .norm{margin-top:14px;padding:13px 15px;border-radius:12px;
   background:rgba(230,180,90,.06);border:1px solid rgba(230,180,90,.22)}

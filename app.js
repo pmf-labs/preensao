@@ -50,7 +50,8 @@
       </div>` },
 
     { k:"trajetória", t:"A curva da força ao longo da vida",
-      html:`<p>A preensão costuma <strong>atingir o pico entre os 30 e os 40 anos</strong> e declinar depois — devagar, e mais rápido a partir dos 60. Puxe o controle de idade e veja a faixa descer no traçado.</p>
+      html:`<p>A preensão costuma <strong>atingir o pico entre os 30 e os 40 anos</strong> e declinar depois — devagar, e mais rápido a partir dos 60. A curva abaixo é ilustrativa; a bolinha marca o paciente selecionado.</p>
+      <figure class="traj"><canvas id="traj" aria-label="Curva ilustrativa de força de preensão típica por idade, para o sexo selecionado, com a idade do paciente marcada e o limiar de sarcopenia."></canvas><figcaption>curva ilustrativa · <b id="trajLbl">—</b></figcaption></figure>
       <p>A boa notícia: essa curva <span class="hl">responde ao treino</span>. Força não é destino — é hábito acumulado.</p>` },
 
     { k:"o que faz subir", t:"Como reescrever a curva",
@@ -313,6 +314,45 @@
     // range fill
     const pct=((S.age-20)/(90-20))*100;
     ageInput.style.setProperty("--p", pct.toFixed(1)+"%");
+    drawTraj();
+  }
+
+  // grip-vs-age trajectory sparkline (chapter 5) — a bedside clinical view
+  function drawTraj(){
+    const c=$("traj"); if(!c) return;
+    const ctx=c.getContext("2d");
+    const cssW=c.clientWidth||320, cssH=124;
+    const d=Math.min(window.devicePixelRatio||1,2);
+    c.width=cssW*d; c.height=cssH*d; ctx.setTransform(d,0,0,d,0,0);
+    const w=cssW,h=cssH,L=30,Rp=10,T=10,B=18, A0=20,A1=90,MK=60;
+    const x=a=>L+(a-A0)/(A1-A0)*(w-L-Rp);
+    const y=k=>T+(1-k/MK)*(h-T-B);
+    ctx.clearRect(0,0,w,h);
+    // grid + y labels
+    ctx.font="9px 'Space Mono',monospace"; ctx.textBaseline="middle";
+    for(const k of [0,30,60]){ const yy=y(k);
+      ctx.strokeStyle="rgba(255,255,255,.05)"; ctx.beginPath(); ctx.moveTo(L,yy); ctx.lineTo(w-Rp,yy); ctx.stroke();
+      ctx.fillStyle="rgba(150,168,182,.55)"; ctx.textAlign="right"; ctx.fillText(k,L-5,yy);
+    }
+    // sarcopenia threshold
+    const thr=S.sex==="M"?27:16;
+    ctx.strokeStyle="rgba(232,120,110,.8)"; ctx.setLineDash([4,4]); ctx.lineWidth=1.2;
+    ctx.beginPath(); ctx.moveTo(L,y(thr)); ctx.lineTo(w-Rp,y(thr)); ctx.stroke(); ctx.setLineDash([]);
+    // typical curve (with band fill)
+    ctx.beginPath();
+    for(let a=A0;a<=A1;a++){ const k=refGrip(a,S.sex).typ; a===A0?ctx.moveTo(x(a),y(k)):ctx.lineTo(x(a),y(k)); }
+    ctx.lineWidth=2; ctx.strokeStyle="#e6b45a"; ctx.lineJoin="round"; ctx.stroke();
+    // current age marker
+    const ax=x(S.age), ak=refGrip(S.age,S.sex).typ, ay=y(ak);
+    ctx.strokeStyle="rgba(255,215,122,.4)"; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(ax,T); ctx.lineTo(ax,h-B); ctx.stroke();
+    ctx.fillStyle="#fff1cf"; ctx.beginPath(); ctx.arc(ax,ay,4,0,Math.PI*2); ctx.fill();
+    ctx.strokeStyle="#e6b45a"; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(ax,ay,4,0,Math.PI*2); ctx.stroke();
+    // x labels
+    ctx.fillStyle="rgba(150,168,182,.55)"; ctx.textAlign="center";
+    ctx.fillText("20",L,h-8); ctx.fillText("55",(L+w-Rp)/2,h-8); ctx.fillText("90 anos",w-Rp-6,h-8);
+    const lbl=$("trajLbl");
+    if(lbl) lbl.textContent=`${S.sex==="M"?"homem":"mulher"} · aos ${S.age}: ~${Math.round(ak)} kgf · limiar ${thr}`;
   }
   ageInput.addEventListener("input",()=>{ S.age=+ageInput.value; ageVal.textContent=S.age; updateRef(); });
   function setSex(sx){
@@ -348,6 +388,7 @@
     const tw=traceC.clientWidth, th=traceC.clientHeight;
     traceW=tw; traceH=th; traceC.width=tw*dpr; traceC.height=th*dpr; traceX.setTransform(dpr,0,0,dpr,0,0);
     markC.width=46*dpr; markC.height=46*dpr; markX.setTransform(dpr,0,0,dpr,0,0);
+    drawTraj();
   }
   window.addEventListener("resize",fit);
 
@@ -628,10 +669,11 @@
   // ---------- nosync preset (for headless screenshots) ----------
   function applyPreset(){
     S.age=62; ageInput.value=62; ageVal.textContent=62; setSex("M");
-    // reveal first 3 chapters
-    for(let i=0;i<3;i++) if(S.revealed<LAST) completeRep();
-    // ledger sample
-    S.reps=3; S.clean=3; S.attempts=3; S.longest=3.1; S.tension=8.4; S.cons=100;
+    // reveal all chapters (so the age-trajectory sparkline shows too)
+    while(S.revealed<LAST) completeRep();
+    updateRef(); // draw trajectory now that its canvas exists
+    // ledger sample (one slip -> constância < 100)
+    S.reps=6; S.clean=6; S.attempts=7; S.longest=3.4; S.tension=16.2; S.cons=86;
     // synthetic trace history
     const now=performance.now()/1000;
     const kgfAt=(tt)=>{ // tt in [-WIN,0]
@@ -653,7 +695,8 @@
   fit();
   // fit again after fonts/layout settle
   setTimeout(fit,60);
-  if(NOSYNC){ setTimeout(()=>{ applyPreset(); const col=$("conteudo"); if(col) col.scrollTop=col.scrollHeight*0.35; }, 90); }
+  if(NOSYNC){ setTimeout(()=>{ applyPreset(); const col=$("conteudo"), tj=$("traj");
+    if(col) col.scrollTop = tj ? Math.max(0, tj.closest(".plate").offsetTop - 16) : col.scrollHeight*0.4; }, 90); }
   // deterministic integration self-test: drives the REAL physics with fixed steps
   if(params.has("auto")){
     const DT=1/60; let vt=0; const results=[];
