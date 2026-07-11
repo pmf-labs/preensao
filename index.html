@@ -1,0 +1,92 @@
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Preensão — a força que cabe na mão</title>
+<meta name="description" content="Um site onde a navegação inteira é pressionar-e-segurar. A força de preensão como biomarcador de vitalidade e longevidade. Dados ilustrativos." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="styles.css" />
+
+<a class="skip" href="#conteudo">Pular para o conteúdo</a>
+
+<div class="stage" id="stage">
+
+  <header class="hdr">
+    <div class="brand">
+      <canvas id="mark" class="mark" width="46" height="46" aria-hidden="true"></canvas>
+      <div class="brand-txt">
+        <h1>PREENSÃO</h1>
+        <p class="sub">a força que cabe na mão</p>
+      </div>
+    </div>
+    <div class="hdr-tools">
+      <button class="chip toggle" id="soundBtn" aria-pressed="false">Som: <b>desligado</b></button>
+      <button class="chip toggle" id="readBtn" aria-pressed="false">Modo leitura</button>
+      <span class="chip disc" role="note">Dados ilustrativos · sem valor clínico</span>
+    </div>
+  </header>
+
+  <section class="core-col" aria-label="Instrumento de preensão">
+    <div class="core-wrap">
+      <canvas id="core" aria-hidden="true"></canvas>
+      <button id="grip" class="grip-hit"
+        aria-label="Pressione e segure para agarrar e revelar o próximo bloco. No teclado, mantenha Espaço ou Enter pressionado.">
+      </button>
+      <div class="core-readout" aria-hidden="true">
+        <div class="kgf"><span id="kgfNum">0</span><small>kgf</small></div>
+        <div class="kgf-note">força ilustrativa</div>
+      </div>
+      <div class="zone-flag" id="zoneFlag" aria-hidden="true">segure</div>
+    </div>
+
+    <p class="prompt" id="prompt">Pressione e <b>segure</b> para agarrar</p>
+    <div class="dots" id="dots" aria-hidden="true"></div>
+
+    <div class="ledger" id="ledger" aria-label="Seu registro de preensão">
+      <div class="lg"><span class="lg-n" id="lgReps">0</span><span class="lg-l">repetições</span></div>
+      <div class="lg"><span class="lg-n" id="lgTension">0,0s</span><span class="lg-l">sob tensão</span></div>
+      <div class="lg"><span class="lg-n" id="lgHold">0,0s</span><span class="lg-l">maior aperto</span></div>
+      <div class="lg"><span class="lg-n" id="lgCons">100%</span><span class="lg-l">constância</span></div>
+    </div>
+  </section>
+
+  <section class="content-col" id="conteudo" aria-live="polite">
+    <div class="content-inner" id="chapters"><!-- blocos injetados por JS --></div>
+  </section>
+
+  <footer class="trace-strip">
+    <div class="consulta" aria-label="Personalizar para o paciente">
+      <div class="consulta-head">
+        <span class="cta-kicker">à beira do leito</span>
+        <h2>Ajuste o paciente</h2>
+      </div>
+      <div class="ctl">
+        <label for="ageInput">idade <b><span id="ageVal">45</span> anos</b></label>
+        <input type="range" id="ageInput" min="20" max="90" step="1" value="45" />
+      </div>
+      <div class="ctl sex">
+        <span class="ctl-lbl">sexo</span>
+        <div class="seg" role="group" aria-label="Sexo do paciente">
+          <button class="seg-b is-on" id="sexM" aria-pressed="true">Masculino</button>
+          <button class="seg-b" id="sexF" aria-pressed="false">Feminino</button>
+        </div>
+      </div>
+      <p class="ref-read" id="refRead">—</p>
+    </div>
+
+    <div class="trace-wrap">
+      <div class="trace-cap">
+        <span>Traçado de força · <b>tempo × kgf</b></span>
+        <span class="tc-legend">
+          <i class="sw band"></i> faixa típica (idade·sexo)
+          <i class="sw thr"></i> limiar de sarcopenia
+          <i class="sw you"></i> sua pegada
+        </span>
+      </div>
+      <canvas id="trace" aria-label="Traçado de força ao longo do tempo, com faixa de referência ilustrativa por idade e sexo"></canvas>
+    </div>
+  </footer>
+
+</div>
+
+<script src="app.js"></script>
