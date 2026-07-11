@@ -115,7 +115,7 @@ button.toggle b{font-weight:600}
 .grip-hit{
   position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
   width:74%;height:74%;border-radius:50%;
-  background:transparent;border:0;cursor:pointer;z-index:3;
+  background:transparent;border:0;cursor:grab;z-index:3;
   -webkit-tap-highlight-color:transparent;touch-action:none;
 }
 .grip-hit:active{cursor:grabbing}

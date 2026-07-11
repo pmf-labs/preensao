@@ -1,0 +1,249 @@
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Preensão — guia: como e porquê</title>
+<meta name="description" content="Decisões criativas, técnicas e de deploy do Preensão: a navegação por pressionar-e-segurar como demonstração da força de preensão. Dados ilustrativos." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+
+<style>
+  *,*::before,*::after{box-sizing:border-box}
+  :root{
+    --bg:#0a0d11;--ink:#eef3f8;--muted:#9aa8b6;--faint:#5d6b79;--dim:#3a4652;
+    --gold:#e6b45a;--gold-bright:#ffd77a;--line:rgba(255,255,255,.09);
+    --panel:rgba(255,255,255,.035);--cool:#5b7a99;
+  }
+  html,body{margin:0;overflow-x:hidden;background:var(--bg);color:var(--ink)}
+  body{
+    font-family:"Inter",system-ui,sans-serif;line-height:1.65;font-size:17px;
+    -webkit-font-smoothing:antialiased;
+    background:radial-gradient(120% 80% at 50% -10%,#12181f,var(--bg) 60%);
+  }
+  .wrap{max-width:760px;margin:0 auto;padding:clamp(26px,6vw,72px) clamp(20px,5vw,36px) 90px}
+  a{color:var(--gold-bright);text-decoration:none;border-bottom:1px solid rgba(255,215,122,.3)}
+  a:hover{border-color:var(--gold-bright)}
+  ::selection{background:rgba(255,215,122,.28);color:#fff}
+  :focus-visible{outline:2px solid var(--gold-bright);outline-offset:3px;border-radius:4px}
+
+  .top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:40px;flex-wrap:wrap}
+  .brand{font-family:"Space Mono",monospace;font-weight:700;letter-spacing:.22em;font-size:15px;
+    background:linear-gradient(180deg,#fff,var(--gold-bright));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .back{font-size:13px;color:var(--muted);border:0}
+  .back:hover{color:var(--ink)}
+
+  .eyebrow{font-family:"Space Mono",monospace;font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:var(--gold);margin:0 0 14px}
+  h1{font-family:"Fraunces",serif;font-weight:400;font-size:clamp(34px,7vw,58px);line-height:1.04;letter-spacing:-.02em;margin:0 0 18px}
+  .lede{font-size:clamp(18px,2.4vw,21px);color:var(--muted);margin:0 0 8px;line-height:1.55}
+  .disc-top{margin-top:20px;display:inline-block;font-size:12.5px;color:var(--gold);
+    border:1px solid rgba(230,180,90,.32);background:rgba(230,180,90,.07);padding:8px 13px;border-radius:999px}
+
+  h2{font-family:"Fraunces",serif;font-weight:400;font-size:clamp(24px,4vw,32px);line-height:1.15;
+    margin:56px 0 6px;letter-spacing:-.01em;scroll-margin-top:20px}
+  h2 .n{font-family:"Space Mono",monospace;font-size:.5em;color:var(--gold);vertical-align:middle;margin-right:12px;letter-spacing:.1em}
+  h3{font-size:18px;font-weight:600;margin:30px 0 6px;color:var(--ink)}
+  p{margin:14px 0;color:#cfd8e0}
+  strong{color:var(--ink);font-weight:600}
+  .hl{color:var(--gold-bright);font-weight:600}
+  em{color:var(--muted)}
+
+  ul,ol{margin:14px 0;padding-left:22px;color:#cfd8e0}
+  li{margin:9px 0}
+  li::marker{color:var(--gold)}
+
+  .rule{height:1px;background:var(--line);border:0;margin:52px 0}
+
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin:22px 0}
+  .card h3{margin-top:0}
+
+  code,.mono{font-family:"Space Mono",monospace;font-size:.86em;background:rgba(255,255,255,.06);
+    padding:2px 6px;border-radius:5px;color:var(--gold-bright)}
+  pre{background:#0e141b;border:1px solid var(--line);border-radius:12px;padding:16px 18px;overflow-x:auto;margin:18px 0}
+  pre code{background:none;padding:0;color:#cfd8e0;font-size:13px;line-height:1.7}
+
+  .kv{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;margin:18px 0;font-size:15px}
+  .kv dt{font-family:"Space Mono",monospace;color:var(--gold);font-size:12.5px;white-space:nowrap}
+  .kv dd{margin:0;color:#cfd8e0}
+
+  .toc{font-size:14.5px;color:var(--muted);border-left:2px solid var(--line);padding-left:18px;margin:26px 0 0}
+  .toc a{color:var(--muted);border:0;display:block;padding:4px 0}
+  .toc a:hover{color:var(--gold-bright)}
+
+  .foot{margin-top:70px;padding-top:26px;border-top:1px solid var(--line);color:var(--faint);font-size:13.5px}
+  .foot .disc{color:var(--gold);border:1px solid rgba(230,180,90,.3);background:rgba(230,180,90,.06);
+    padding:14px 16px;border-radius:12px;margin-bottom:20px;line-height:1.55}
+</style>
+
+<div class="wrap">
+
+  <div class="top">
+    <span class="brand">PREENSÃO</span>
+    <a class="back" href="../">← voltar ao instrumento</a>
+  </div>
+
+  <p class="eyebrow">guia · como e porquê</p>
+  <h1>A forma é o biomarcador</h1>
+  <p class="lede">Este é um site cuja navegação inteira acontece por <strong>pressionar-e-segurar</strong>.
+  Você não clica: você aperta. A barra de força enche enquanto você segura, e soltar cedo demais
+  faz o bloco escapar. O gesto de usar o site <em>é</em> a demonstração do biomarcador que ele explica —
+  a <span class="hl">força de preensão</span> (grip strength).</p>
+  <p class="lede">Abaixo, as decisões — criativas, técnicas e de deploy — e o que dá para reaproveitar.</p>
+  <span class="disc-top">Dados ilustrativos / fictícios · sem valor clínico</span>
+
+  <nav class="toc" aria-label="Índice">
+    <a href="#ideia">01 · A ideia: gesto como conteúdo</a>
+    <a href="#mecanica">02 · A mecânica de preensão</a>
+    <a href="#clinica">03 · Por que um profissional quer isto</a>
+    <a href="#visual">04 · O instrumento em canvas</a>
+    <a href="#tracado">05 · O traçado de força</a>
+    <a href="#fisica">06 · Física, fadiga e o autoteste</a>
+    <a href="#acesso">07 · Acessibilidade e reduced-motion</a>
+    <a href="#mobile">08 · Responsivo e a captura headless</a>
+    <a href="#deploy">09 · Deploy</a>
+    <a href="#reuso">10 · O que reaproveitar</a>
+  </nav>
+
+  <hr class="rule" />
+
+  <h2 id="ideia"><span class="n">01</span>A ideia: gesto como conteúdo</h2>
+  <p>Quase todo site de saúde <em>fala</em> sobre um biomarcador. A aposta aqui foi <strong>encarnar</strong> um.
+  A força de preensão é medida pelo tempo e pela constância com que você sustenta um aperto — então a
+  navegação foi construída exatamente assim: cada bloco tem uma trava que só cede sob <span class="hl">força
+  sustentada</span>. Ler o site é fazer uma bateria de "reps" isométricos.</p>
+  <p>O critério que guiou tudo: a estrutura precisa parecer <strong>nova</strong> (não um scrollytelling
+  disfarçado, não um dashboard) e, ao mesmo tempo, um médico ou nutricionista precisa pensar
+  <em>"quero isso na frente do paciente"</em>. As duas coisas se resolvem no mesmo gesto: pressionar-e-segurar
+  desenha, ao vivo, uma curva força × tempo — que é <strong>literalmente</strong> o gráfico de uma dinamometria.</p>
+
+  <h2 id="mecanica"><span class="n">02</span>A mecânica de preensão</h2>
+  <p>Há um único verbo: <strong>segurar</strong>. Ponteiro, toque ou tecla — tudo entra pelo mesmo caminho.</p>
+  <div class="kv">
+    <dt>subir</dt><dd>Segurar enche a força de 0 a 1 em ~1,15&nbsp;s (curva linear com teto de fadiga).</dd>
+    <dt>zona-alvo</dt><dd>Passar de <span class="mono">0,80</span> entra na zona; sustentar lá por ~0,62&nbsp;s <strong>agarra</strong> o bloco (um "rep").</dd>
+    <dt>escapar</dt><dd>Soltar antes do topo drena a força; se havia um bloco em disputa, é um <span class="hl">slip</span> — e a constância cai.</dd>
+    <dt>rearmar</dt><dd>Para o próximo rep, a força precisa cair abaixo de <span class="mono">0,22</span>: um rep = um aperto, como no dinamômetro (melhor de três).</dd>
+    <dt>constância</dt><dd>reps limpos ÷ tentativas. Soltar cedo conta como tentativa suja.</dd>
+  </div>
+  <p>O <strong>registro de preensão</strong> — repetições, tempo sob tensão, maior aperto e constância —
+  acumula a sua sessão. Essa é a métrica que a interface encarna: você não lê sobre resistência, você a
+  produz.</p>
+
+  <h2 id="clinica"><span class="n">03</span>Por que um profissional quer isto</h2>
+  <p>A força de preensão é um dos marcadores mais baratos e mais estudados de vitalidade. Coortes a associam
+  a mortalidade por todas as causas, eventos cardiovasculares, recuperação pós-cirúrgica e fragilidade.
+  Ela é medida com um <strong>dinamômetro de mão</strong>, em kgf, e lê-se de forma diferente conforme
+  <span class="hl">idade e sexo</span>.</p>
+  <p>Por isso a peça tem uma afordância de "consulta" à beira do leito: um controle de <strong>idade</strong>
+  e <strong>sexo</strong> que move a <em>faixa típica</em> ilustrativa no traçado, com o limiar de sarcopenia
+  marcado. O profissional ajusta o paciente, aperta o instrumento e mostra, com o próprio gesto, onde uma
+  pegada "cai" contra o esperado. "Sua pegada conta uma história" deixa de ser metáfora.</p>
+  <div class="card">
+    <h3>Honestidade dos números</h3>
+    <p style="margin-bottom:0">Todos os valores — kgf, faixas por idade/sexo, limiar de sarcopenia — são
+    <strong>estilizados</strong>. Vêm de um modelo simples e explícito (pico ~30–40 anos, declínio depois),
+    para <em>ensinar a forma da coisa</em>, não para diagnosticar. O aviso fica visível na página inteira.</p>
+  </div>
+
+  <h2 id="visual"><span class="n">04</span>O instrumento em canvas</h2>
+  <p>O núcleo é 100% procedural, desenhado em <strong>Canvas 2D</strong> — nenhuma imagem de terceiros.
+  A cada quadro ele compõe:</p>
+  <ul>
+    <li>cinco <strong>arcos-dedo</strong> que fecham para dentro conforme a força sobe, com um <em>nó</em>
+      na ponta — uma mão se fechando em punho;</li>
+    <li>um <strong>arco de progresso</strong> (o medidor de força) com brilho que aquece do azul-frio ao dourado;</li>
+    <li>a <strong>zona-alvo</strong> como um segmento de arco, para você ver onde "chegar e segurar";</li>
+    <li>um núcleo que <em>respira</em> em repouso e esquenta sob tensão, mais um pulso ao travar (ripple);</li>
+    <li>um <strong>tremor</strong> que cresce com a fadiga — puramente visual, para não sabotar a mecânica.</li>
+  </ul>
+  <p>A cor é uma função contínua da força (<span class="mono">forceColor(f)</span>): interpola azul-ardósia →
+  dourado → branco-quente. A mesma função pinta a marca no cabeçalho, que também reage à força global.</p>
+
+  <h2 id="tracado"><span class="n">05</span>O traçado de força</h2>
+  <p>Na base há um segundo canvas: uma curva <strong>força × tempo</strong> que rola para a esquerda, como
+  papel de EMG. É onde as duas metades do projeto se encontram — ela mostra, ao mesmo tempo:</p>
+  <ul>
+    <li>a sua pegada ao vivo (com o tremor fisiológico sobre os platôs);</li>
+    <li>a <span class="hl">faixa típica</span> ilustrativa do paciente selecionado (idade × sexo);</li>
+    <li>o limiar de sarcopenia (linha tracejada) e uma cabeça de leitura em "agora".</li>
+  </ul>
+  <p>Quando o clínico arrasta a idade, a faixa desce visivelmente no eixo — o argumento pedagógico ("uma
+  pegada forte para 70 pode preocupar aos 30") aparece sem uma palavra.</p>
+
+  <h2 id="fisica"><span class="n">06</span>Física, fadiga e o autoteste</h2>
+  <p>Toda a evolução de estado vive numa função <span class="mono">stepPhysics(dt, now)</span>, chamada
+  pelo laço de <span class="mono">requestAnimationFrame</span>. Isolar a física teve um bônus: dá para
+  testá-la de forma determinística, sem depender do relógio do navegador.</p>
+  <p>A rota <span class="mono">?auto=1</span> conduz a mesma física com passos fixos e imprime um veredito —
+  um rep limpo revela 1 bloco; um slip derruba a constância; um segundo rep limpo revela o 2º com constância
+  em 67% (2 limpos de 3 tentativas). É um teste de integração embutido, gated por query param.</p>
+  <pre><code>// núcleo do rep isométrico
+if (S.force >= LATCH &amp;&amp; S.armed &amp;&amp; activePlate) {
+  S.zoneTime += dt;
+  if (S.zoneTime >= HOLD_IN_ZONE) { S.armed = false; completeRep(); }
+} else if (S.force &lt; LATCH) { S.zoneTime = 0; }</code></pre>
+  <p>A <strong>fadiga</strong> sobe sob tensão e recupera em repouso; ela reduz o teto de força em no máximo
+  8% (nunca abaixo da zona-alvo) e aumenta o tremor. Assim, sessões longas <em>parecem</em> mais difíceis —
+  resistência — sem nunca impedir a conclusão de um bloco.</p>
+
+  <h2 id="acesso"><span class="n">07</span>Acessibilidade e reduced-motion</h2>
+  <ul>
+    <li><strong>Teclado:</strong> o alvo de preensão é um <span class="mono">&lt;button&gt;</span> focável;
+      segurar <span class="mono">Espaço</span>/<span class="mono">Enter</span> aperta (com guarda de repeat),
+      soltar libera. Nada exige mouse.</li>
+    <li><strong>Modo leitura:</strong> um botão abre todos os blocos de uma vez, para quem não pode ou não
+      quer executar o gesto.</li>
+    <li><strong>prefers-reduced-motion:</strong> desliga tremor, pulsos, ripples e o convite ocioso; encurta
+      transições. A mecânica continua, calma.</li>
+    <li><strong>Contraste:</strong> mirando AA; texto claro sobre fundo profundo, dourado para ênfase.</li>
+    <li><strong>Som:</strong> desligado por padrão, com alternância explícita — nada toca sem consentimento.</li>
+    <li><strong>aria-live:</strong> a coluna de conteúdo anuncia cada bloco revelado.</li>
+  </ul>
+
+  <h2 id="mobile"><span class="n">08</span>Responsivo e a captura headless</h2>
+  <p>No desktop, a peça é um <strong>instrumento fixo</strong> (grade de altura definida, sem rolagem de
+  página). No mobile, vira uma coluna que empilha e rola normalmente — o gesto de revelar continua idêntico.
+  Regras de mobile que valeram ouro:</p>
+  <ul>
+    <li>centralizar absolutos com <span class="mono">left:50%; transform:translateX(-50%)</span>;</li>
+    <li><span class="mono">html,body{overflow-x:hidden}</span> e <span class="mono">canvas{max-width:100%}</span> —
+      um canvas em fluxo tem largura intrínseca grande e inflava a coluna;</li>
+    <li><span class="mono">min-width:0</span> nos itens de grid, para as trilhas poderem encolher.</li>
+  </ul>
+  <p>Para fotografar um estado representativo sem rolagem programática (que deixa o headless em branco), há
+  <span class="mono">?nosync=1</span>: ele pré-renderiza blocos abertos e um traçado sintético, congela a
+  força e não chama <span class="mono">window.scroll</span>.</p>
+
+  <h2 id="deploy"><span class="n">09</span>Deploy</h2>
+  <p>Stack estática pura — HTML/CSS/JS, sem build, sem framework. Só três famílias do Google Fonts para a
+  tipografia. Publicação:</p>
+  <pre><code>git init -b main &amp;&amp; git add -A &amp;&amp; git commit -m "v1"
+gh repo create pmf-labs/preensao --public --source . --push
+wrangler pages project create preensao --production-branch main
+wrangler pages deploy ./stage --project-name preensao --branch main</code></pre>
+  <p>O deploy sai de uma cópia limpa (sem <span class="mono">.git</span>), e a verificação visual roda em
+  Edge headless (screenshot para arquivo, um <span class="mono">--user-data-dir</span> único por chamada).</p>
+
+  <h2 id="reuso"><span class="n">10</span>O que reaproveitar</h2>
+  <ul>
+    <li><strong>Pressionar-e-segurar como navegação:</strong> o par entrada unificada (pointer + tecla) e
+      máquina de estado rise/latch/slip/rearm serve a qualquer "revelar sob esforço".</li>
+    <li><strong>forceColor(f):</strong> uma rampa de cor contínua guiada por um escalar 0–1 — reutilizável em
+      medidores, gauges e aquecimento de UI.</li>
+    <li><strong>stepPhysics + ?auto:</strong> separar a física do render e dar-lhe um autoteste determinístico
+      é barato e paga caro.</li>
+    <li><strong>?nosync:</strong> um interruptor de "estado congelado" torna qualquer peça dirigida por
+      interação fotografável em headless.</li>
+    <li><strong>Faixa clínica ao vivo:</strong> um controle (idade/sexo) que move uma banda de referência num
+      gráfico é um padrão forte para explicar qualquer biomarcador à beira do leito.</li>
+  </ul>
+
+  <div class="foot">
+    <div class="disc"><strong>Aviso.</strong> Todos os dados desta peça são <strong>ilustrativos e
+    fictícios</strong>. Os valores de kgf, as faixas de referência por idade e sexo e o limiar de sarcopenia
+    são estilizados para fins educativos e de demonstração — não representam medição real, não têm valor
+    clínico e não substituem avaliação profissional.</div>
+    Preensão · Vitrine Fable #10 · território longevidade/healthspan<br />
+    MIT © 2026 Paulo Melo Franco (<a href="https://github.com/pmf-labs">pmf-labs</a>) ·
+    <a href="../">abrir o instrumento →</a>
+  </div>
+
+</div>

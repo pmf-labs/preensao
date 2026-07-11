@@ -209,6 +209,7 @@
     if(S.attemptOpen){ S.attemptOpen=false; }
     ripples.push({r:0.35, a:1});
     blip([523,784]);
+    if(navigator.vibrate && !reduced) navigator.vibrate(28);
     renderDots();
 
     // next
@@ -261,6 +262,7 @@
       setTimeout(()=>activePlate&&activePlate.classList.remove("slip"),520);
     }
     blip([196,147], 0.16);
+    if(navigator.vibrate && !reduced) navigator.vibrate([18,40,18]);
     setPrompt("Escapou. A barra caiu — segure firme até o topo.", "slip", 1800);
   }
 
